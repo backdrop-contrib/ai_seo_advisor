@@ -119,6 +119,14 @@ function ai_seo_advisor_report_access($op, $report = NULL, $account = NULL) {
     $account = $user;
   }
 
+  // A report quotes its node's content, so it follows the node's access.
+  if ($report && !empty($report->entity_id) && (empty($report->entity_type) || $report->entity_type === 'node')) {
+    $report_node = node_load($report->entity_id);
+    if (!$report_node || !node_access('view', $report_node, $account)) {
+      return FALSE;
+    }
+  }
+
   if (user_access('administer ai seo settings', $account)) {
     return TRUE;
   }
@@ -257,6 +265,9 @@ function ai_seo_advisor_report_type_title($name) {
  */
 function ai_seo_advisor_node_reports_access($node) {
   if (!user_access('view ai seo reports') && !user_access('administer ai seo settings')) {
+    return FALSE;
+  }
+  if (!node_access('view', $node)) {
     return FALSE;
   }
 
