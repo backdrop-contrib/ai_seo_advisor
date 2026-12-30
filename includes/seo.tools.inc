@@ -173,7 +173,7 @@ function ai_seo_advisor_tool_get_seo_report(array $args) {
     return ['error' => 'Invalid nid.'];
   }
   $node = node_load($nid);
-  if (!$node) {
+  if (!$node || !node_access('view', $node)) {
     return ['error' => 'Node not found.'];
   }
 
@@ -300,7 +300,8 @@ function ai_seo_advisor_tool_get_bulk_seo_report(array $args) {
 
   $query = db_select('node', 'n')
     ->fields('n', ['nid', 'title', 'type'])
-    ->condition('n.status', 1);
+    ->condition('n.status', 1)
+    ->addTag('node_access');
   if ($bundle !== '') {
     $query->condition('n.type', $bundle);
   }
@@ -350,7 +351,8 @@ function ai_seo_advisor_tool_get_nodes_missing_description(array $args) {
 
   $query = db_select('node', 'n')
     ->fields('n', ['nid', 'title', 'type'])
-    ->condition('n.status', 1);
+    ->condition('n.status', 1)
+    ->addTag('node_access');
   if ($bundle !== '') {
     $query->condition('n.type', $bundle);
   }
@@ -400,6 +402,7 @@ function ai_seo_advisor_tool_get_nodes_short_title(array $args) {
   $query = db_select('node', 'n')
     ->fields('n', ['nid', 'title', 'type'])
     ->condition('n.status', 1)
+    ->addTag('node_access')
     ->where('CHAR_LENGTH(n.title) < :min', [':min' => $min_length]);
   if ($bundle !== '') {
     $query->condition('n.type', $bundle);
@@ -431,7 +434,7 @@ function ai_seo_advisor_tool_get_keyword_density(array $args) {
   }
 
   $node = node_load($nid);
-  if (!$node) {
+  if (!$node || !node_access('view', $node)) {
     return ['error' => 'Node not found.'];
   }
 
@@ -480,7 +483,7 @@ function ai_seo_advisor_tool_get_readability_score(array $args) {
     return ['error' => 'Invalid nid.'];
   }
   $node = node_load($nid);
-  if (!$node) {
+  if (!$node || !node_access('view', $node)) {
     return ['error' => 'Node not found.'];
   }
 
